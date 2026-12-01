@@ -47,6 +47,7 @@ Perintah:
   run         Jalankan StarDesk yang sudah terinstall
   doctor      Periksa kondisi mesin (tidak mengubah apa pun)
   verify      Pastikan StarDesk benar-benar bisa dipakai (termasuk uji nyala)
+  log         Tampilkan 100 baris terakhir log StarDesk (untuk diagnosis)
   shortcut    Buat / perbarui launcher di menu aplikasi dan shortcut di Desktop
   uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes
   version     Tampilkan versi
@@ -60,6 +61,18 @@ if [ $# -gt 0 ]; then
 fi
 
 case "$cmd" in
+  log)
+    LOG_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/stardesk-ubuntu/logs/run.log"
+    if [ -f "$LOG_FILE" ]; then
+      echo "Log: $LOG_FILE"
+      echo "-----"
+      tail -n 100 "$LOG_FILE"
+    else
+      echo "Belum ada log di $LOG_FILE" >&2
+      echo "Log dibuat otomatis setiap StarDesk dijalankan. Coba: stardesk-ubuntu run" >&2
+      exit 1
+    fi
+    ;;
   shortcut)
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/launcher.sh" "$@"

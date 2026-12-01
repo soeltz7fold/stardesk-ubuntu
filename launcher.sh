@@ -80,11 +80,16 @@ Icon=stardesk-ubuntu
 Terminal=false
 StartupNotify=true
 Categories=Network;RemoteAccess;
-Actions=doctor;
+Actions=doctor;log;
 
 [Desktop Action doctor]
 Name=Cek Kondisi (Doctor)
 Exec=$EXEC_PATH doctor
+Terminal=true
+
+[Desktop Action log]
+Name=Lihat Log Terakhir
+Exec=$EXEC_PATH log
 Terminal=true
 EOF
   chmod +x "$target"

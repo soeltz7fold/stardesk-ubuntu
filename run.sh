@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 
 APP_NAME="stardesk-ubuntu"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
@@ -7,11 +7,38 @@ export WINEPREFIX="${WINEPREFIX:-$DATA_DIR/wineprefix}"
 # Cegah Wine membuat entri menu sampah (winemenubuilder) setiap aplikasi jalan.
 export WINEDLLOVERRIDES="winemenubuilder.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 
+LOG_DIR="$DATA_DIR/logs"
+LOG_FILE="$LOG_DIR/run.log"
+mkdir -p "$LOG_DIR"
+# Rotasi sederhana: log lama di atas 5 MB digeser sekali.
+if [ -f "$LOG_FILE" ] && [ "$(stat -c %s "$LOG_FILE")" -gt 5242880 ]; then
+  mv "$LOG_FILE" "$LOG_FILE.1"
+fi
+
+log_line() {
+  printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG_FILE"
+}
+
+fail() {
+  echo "$1" >&2
+  log_line "ERROR: $1"
+  log_line "Log lengkap: $LOG_FILE"
+  if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
+    zenity --error --title="StarDesk (Wine)" \
+      --text="$1\n\nDetail teknis tersimpan di log:\n$LOG_FILE\n\nLihat dengan perintah: stardesk-ubuntu log" \
+      >/dev/null 2>&1 || true
+  fi
+  exit 1
+}
+
 usage() {
   cat <<'EOF'
 Pemakaian: ./run.sh
 
 Menjalankan StarDesk yang sudah terinstall di Wine prefix repo ini.
+Semua keluaran Wine dan error dicatat ke:
+  ~/.local/share/stardesk-ubuntu/logs/run.log
+Lihat log terakhir dengan: stardesk-ubuntu log
 Jalankan ./install.sh dulu jika belum install.
 EOF
 }
@@ -21,15 +48,34 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-command -v wine >/dev/null 2>&1 || { echo "wine tidak ditemukan. Jalankan ./install.sh dulu." >&2; exit 1; }
-[ -d "$WINEPREFIX/drive_c" ] || { echo "Wine prefix tidak ditemukan di $WINEPREFIX. Jalankan ./install.sh dulu." >&2; exit 1; }
+log_line "=== Sesi run dimulai ==="
+log_line "DISPLAY=${DISPLAY:-kosong} Sesi=${XDG_SESSION_TYPE:-?} Desktop=${XDG_CURRENT_DESKTOP:-?}"
+
+command -v wine >/dev/null 2>&1 || fail "wine tidak ditemukan. Jalankan stardesk-ubuntu install dulu."
+[ -d "$WINEPREFIX/drive_c" ] || fail "Wine prefix tidak ditemukan di $WINEPREFIX. Jalankan stardesk-ubuntu install dulu."
 
 EXE="$(find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | grep -v -i 'uninstall' | head -n 1 || true)"
 if [ -z "$EXE" ]; then
   EXE="$(find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | head -n 1 || true)"
 fi
 
-[ -n "$EXE" ] || { echo "File StarDesk (.exe) tidak ditemukan di prefix. Install ulang dengan ./install.sh." >&2; exit 1; }
+[ -n "$EXE" ] || fail "File StarDesk (.exe) tidak ditemukan di prefix. Artinya StarDesk belum terpasang. Jalankan stardesk-ubuntu install sampai selesai."
 
+log_line "Wine: $(wine --version 2>/dev/null)"
+log_line "Exe: $EXE"
 echo "Menjalankan: $EXE"
-exec wine "$EXE"
+echo "Log: $LOG_FILE"
+
+START_TS="$(date +%s)"
+wine "$EXE" >> "$LOG_FILE" 2>&1 &
+WINE_PID=$!
+wait "$WINE_PID"
+RC=$?
+DUR=$(( $(date +%s) - START_TS ))
+log_line "StarDesk berhenti. Kode keluar: $RC, durasi jalan: ${DUR} detik."
+
+if [ "$RC" -ne 0 ]; then
+  fail "StarDesk gagal berjalan normal (kode keluar $RC, hanya ${DUR} detik). Kemungkinan penyebab ada di log."
+fi
+
+exit 0

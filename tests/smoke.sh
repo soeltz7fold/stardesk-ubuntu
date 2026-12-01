@@ -65,6 +65,20 @@ fi
 rm -rf "$VERIFY_HOME"
 echo "  OK: verify gagal dengan benar pada sistem kosong"
 
+echo "Memeriksa run.sh menulis log saat gagal..."
+RUN_HOME="$(mktemp -d)"
+if HOME="$RUN_HOME" XDG_DATA_HOME="$RUN_HOME/.local/share" ./run.sh >/dev/null 2>&1; then
+  echo "  GAGAL: run.sh harus exit non-zero sebelum StarDesk terpasang" >&2
+  rm -rf "$RUN_HOME"
+  exit 1
+fi
+test -s "$RUN_HOME/.local/share/stardesk-ubuntu/logs/run.log"
+grep -q "ERROR" "$RUN_HOME/.local/share/stardesk-ubuntu/logs/run.log"
+HOME="$RUN_HOME" XDG_DATA_HOME="$RUN_HOME/.local/share" ./stardesk-ubuntu log > "$RUN_HOME/log-out.txt"
+grep -q "ERROR" "$RUN_HOME/log-out.txt"
+rm -rf "$RUN_HOME"
+echo "  OK: kegagalan tercatat di log dan bisa dibaca lewat stardesk-ubuntu log"
+
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
 ./stardesk-ubuntu doctor >/dev/null

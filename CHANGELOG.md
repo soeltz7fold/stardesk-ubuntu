@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 - 2026-12-01
+
+- Log resmi: setiap menjalankan StarDesk, semua keluaran Wine dan error dicatat ke `~/.local/share/stardesk-ubuntu/logs/run.log` (dengan rotasi 5 MB), jadi kegagalan saat klik shortcut tidak lagi senyap
+- Perintah baru `stardesk-ubuntu log` untuk membaca 100 baris log terakhir
+- Saat gagal buka, muncul dialog error (zenity) yang menjelaskan penyebab awal dan menunjuk ke file log
+- Klik kanan launcher bertambah aksi Lihat Log Terakhir
+- `doctor` menampilkan lokasi dan cuplikan log terakhir; log uji nyala verify yang gagal disimpan ke `logs/last-verify.log`
+
 ## v0.4.2 - 2026-12-01
 
 - Cegah launcher sampah: winemenubuilder Wine dimatikan di `install.sh`, `run.sh`, dan `verify.sh`, jadi Wine tidak lagi membuat entri menu tiruan setiap aplikasi berjalan

@@ -84,7 +84,9 @@ if [ "$DO_LAUNCH" -eq 1 ] && [ -n "$EXE" ]; then
       sleep 1
       wineserver -k || true
     else
-      fail "Aplikasi mati sebelum ${WAIT_SECONDS} detik. Cuplikan log terakhir:"
+      mkdir -p "$DATA_DIR/logs"
+      cp "$LOG_FILE" "$DATA_DIR/logs/last-verify.log"
+      fail "Aplikasi mati sebelum ${WAIT_SECONDS} detik. Log tersimpan di $DATA_DIR/logs/last-verify.log. Cuplikan terakhir:"
       tail -n 15 "$LOG_FILE" | sed 's/^/    /'
     fi
     rm -f "$LOG_FILE"

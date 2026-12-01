@@ -84,6 +84,16 @@ else
   echo "Ikon: BELUM ADA"
 fi
 
+section "Log"
+RUN_LOG="${XDG_DATA_HOME:-$HOME/.local/share}/stardesk-ubuntu/logs/run.log"
+if [ -f "$RUN_LOG" ]; then
+  echo "Log run: $RUN_LOG ($(stat -c %s "$RUN_LOG") byte)"
+  echo "5 baris terakhir:"
+  tail -n 5 "$RUN_LOG" | sed 's/^/  /'
+else
+  echo "Log run: BELUM ADA (dibuat saat StarDesk dijalankan, lihat dengan: stardesk-ubuntu log)"
+fi
+
 section "Ruang disk"
 df -h "$HOME" | tail -n 1
 
