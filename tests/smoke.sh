@@ -30,10 +30,12 @@ echo "  OK: winemenubuilder nonaktif di run, install, dan verify"
 
 echo "Memeriksa launcher membuat shortcut yang benar..."
 LAUNCH_HOME="$(mktemp -d)"
-mkdir -p "$LAUNCH_HOME/.local/share/applications/wine/Programs"
+mkdir -p "$LAUNCH_HOME/.local/share/applications/wine/Programs" "$LAUNCH_HOME/Desktop"
 touch "$LAUNCH_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
+touch "$LAUNCH_HOME/Desktop/StarDesk.lnk"
 HOME="$LAUNCH_HOME" XDG_DATA_HOME="$LAUNCH_HOME/.local/share" ./launcher.sh >/dev/null
 test ! -e "$LAUNCH_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
+test ! -e "$LAUNCH_HOME/Desktop/StarDesk.lnk"
 test -f "$LAUNCH_HOME/.local/share/applications/stardesk-ubuntu.desktop"
 test -f "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"
 test -x "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"
@@ -93,7 +95,8 @@ touch "$CLEAN_HOME/.local/share/applications/stardesk-ubuntu.desktop" \
       "$CLEAN_HOME/.local/share/icons/hicolor/scalable/apps/stardesk-ubuntu.svg" \
       "$CLEAN_HOME/.local/share/stardesk-ubuntu/wineprefix/marker" \
       "$CLEAN_HOME/.local/bin/stardesk-ubuntu" \
-      "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
+      "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop" \
+      "$CLEAN_HOME/Desktop/StarDesk.lnk"
 HOME="$CLEAN_HOME" XDG_DATA_HOME="$CLEAN_HOME/.local/share" ./clean-uninstall.sh --yes >/dev/null
 test ! -e "$CLEAN_HOME/.local/share/applications/stardesk-ubuntu.desktop"
 test ! -e "$CLEAN_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
@@ -102,6 +105,7 @@ test ! -e "$CLEAN_HOME/.local/share/stardesk-ubuntu"
 test ! -e "$CLEAN_HOME/.local/opt/stardesk-ubuntu"
 test ! -e "$CLEAN_HOME/.local/bin/stardesk-ubuntu"
 test ! -e "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
+test ! -e "$CLEAN_HOME/Desktop/StarDesk.lnk"
 rm -rf "$CLEAN_HOME"
 echo "  OK: semua sisa terhapus bersih"
 

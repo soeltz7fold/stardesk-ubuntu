@@ -54,6 +54,18 @@ log_line "DISPLAY=${DISPLAY:-kosong} Sesi=${XDG_SESSION_TYPE:-?} Desktop=${XDG_C
 command -v wine >/dev/null 2>&1 || fail "wine tidak ditemukan. Jalankan stardesk-ubuntu install dulu."
 [ -d "$WINEPREFIX/drive_c" ] || fail "Wine prefix tidak ditemukan di $WINEPREFIX. Jalankan stardesk-ubuntu install dulu."
 
+# Installer StarDesk menulis shortcut Windows (StarDesk.lnk) ke Desktop
+# Linux lewat integrasi folder Wine. Ikon .lnk itu melewati run.sh
+# (tanpa StarDeskServer) dan berhenti di splash; hapus diam-diam tiap
+# run agar Desktop hanya punya ikon StarDesk (Wine).
+RUN_DESKTOP_DIR="$HOME/Desktop"
+if command -v xdg-user-dir >/dev/null 2>&1; then
+  RUN_DESKTOP_DIR="$(xdg-user-dir DESKTOP)"
+fi
+if [ -d "$RUN_DESKTOP_DIR" ]; then
+  find "$RUN_DESKTOP_DIR" -maxdepth 1 -iname '*stardesk*.lnk' -type f -delete 2>/dev/null || true
+fi
+
 find_main_exe() {
   # Pintu masuk: StarDesk.exe di folder StarDesk (bukan yang di bin, yang
   # langsung keluar sendiri). Singkirkan program pembantu (mux, service,

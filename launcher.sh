@@ -111,6 +111,22 @@ if [ -d "$DATA_HOME/applications/wine" ]; then
   find "$DATA_HOME/applications/wine" -iname "*stardesk*" -type f -delete 2>/dev/null || true
 fi
 
+# Installer StarDesk menulis shortcut Windows (StarDesk.lnk) ke folder
+# Desktop Wine, yang terpetakan ke Desktop Linux asli, sehingga di
+# Desktop muncul dua ikon StarDesk. Ikon .lnk itu menjalankan StarDesk
+# tanpa run.sh (tanpa StarDeskServer) dan berhenti di splash; hapus agar
+# satu-satunya pintu adalah launcher StarDesk (Wine).
+LNK_DESKTOP_DIR="$(desktop_dir)"
+if [ -d "$LNK_DESKTOP_DIR" ]; then
+  stray_lnk="$(find "$LNK_DESKTOP_DIR" -maxdepth 1 -iname '*stardesk*.lnk' -type f 2>/dev/null || true)"
+  if [ -n "$stray_lnk" ]; then
+    printf '%s\n' "$stray_lnk" | while IFS= read -r lnk_file; do
+      rm -f "$lnk_file"
+    done
+    log "Shortcut Windows StarDesk (.lnk) di Desktop dihapus; gunakan ikon StarDesk (Wine)."
+  fi
+fi
+
 APPS_FILE="$DATA_HOME/applications/stardesk-ubuntu.desktop"
 if [ "$DESKTOP_ONLY" -ne 1 ]; then
   write_desktop_file "$APPS_FILE"

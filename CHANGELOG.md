@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.10.1 - 2026-12-02
+
+- Perbaikan ikon ganda di Desktop: installer StarDesk menulis shortcut Windows `StarDesk.lnk` ke folder Desktop Wine yang terpetakan ke Desktop Linux asli, sehingga muncul dua ikon StarDesk. Ikon .lnk itu menjalankan StarDesk tanpa run.sh (tanpa StarDeskServer) dan berhenti di splash. `launcher.sh` kini menghapus .lnk StarDesk dari Desktop saat membuat launcher, dan `run.sh` menghapusnya diam-diam di setiap start agar tidak kembali. `clean-uninstall` ternyata sudah mencakupnya (pola `*stardesk*` di Desktop) dan kini diuji di smoke test
+
 ## v0.10.0 - 2026-12-02
 
 - Pemeriksaan WebView2 Runtime di `verify` dan `doctor`: kehadiran dan versi runtime di prefix kini diperiksa sebelum uji nyala, dibandingkan dengan versi yang terbukti baik (158.0.4370.45). Hilang atau usang dilaporkan jelas dalam Bahasa Indonesia
