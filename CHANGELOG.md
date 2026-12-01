@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0 - 2026-12-01
+
+- Satu kali install tanpa argumen: Wine, semua kebutuhan, dan StarDesk resmi diunduh otomatis dari endpoint resmi StarDesk, lalu dipasang senyap (NSIS `/S`) dengan fallback wizard jika mode senyap gagal
+- Unduhan divalidasi sebagai executable Windows (ukuran dan header MZ) dan disimpan di cache lokal, install ulang tidak mengunduh ulang
+- Opsi baru: `--download-only` untuk mengunduh saja, dan `--no-download` untuk mode lokal ketat
+- `--installer` tetap tersedia sebagai override untuk file yang sudah dimiliki
+
 ## v0.1.0 - 2026-12-01
 
 Rilis pertama.

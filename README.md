@@ -15,30 +15,26 @@ Menjalankan aplikasi resmi **StarDesk (Windows)** di **Ubuntu 24.04 LTS** dengan
 ## Persyaratan
 
 - Ubuntu 24.04 LTS (Noble), arsitektur x86_64
-- Koneksi internet dan hak `sudo`
-- File installer StarDesk untuk Windows (`.exe`) yang diunduh sendiri dari halaman resmi:
-  https://www.stardesk.net/download/
+- Koneksi internet (sekitar 100 MB untuk StarDesk, plus paket Wine) dan hak `sudo`
 - Disarankan memakai sesi Xorg / XWayland untuk percobaan pertama. Lihat `docs/wayland.md`.
 
 ## Cara install (pilih salah satu)
 
-Unduh dulu installer StarDesk untuk Windows dari https://www.stardesk.net/download/
-Nama file `.exe` bisa berbeda tergantung versi, sesuaikan path-nya.
+Tidak perlu mengunduh apa pun secara manual. Wine, semua kebutuhan, dan
+StarDesk resmi diunduh dan dipasang otomatis dalam **satu kali install**.
 
 ### Cara 1: Satu baris (paling enak)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/soeltz7fold/stardesk-ubuntu/main/bootstrap.sh | bash -s -- --installer "$HOME/Downloads/StarDesk.exe"
+curl -fsSL https://raw.githubusercontent.com/soeltz7fold/stardesk-ubuntu/main/bootstrap.sh | bash
 ```
 
 ### Cara 2: Paket .deb dari halaman Releases
 
 ```bash
-# Unduh stardesk-ubuntu_0.1.0_all.deb dari https://github.com/soeltz7fold/stardesk-ubuntu/releases
-sudo apt install ./stardesk-ubuntu_0.1.0_all.deb
-
-stardesk-ubuntu doctor
-stardesk-ubuntu install --installer "$HOME/Downloads/StarDesk.exe"
+# Unduh stardesk-ubuntu_0.2.0_all.deb dari https://github.com/soeltz7fold/stardesk-ubuntu/releases
+sudo apt install ./stardesk-ubuntu_0.2.0_all.deb
+stardesk-ubuntu install
 stardesk-ubuntu run
 ```
 
@@ -47,10 +43,14 @@ stardesk-ubuntu run
 ```bash
 git clone https://github.com/soeltz7fold/stardesk-ubuntu.git
 cd stardesk-ubuntu
-./doctor.sh
-./install.sh --installer "$HOME/Downloads/StarDesk.exe"
+./install.sh
 ./run.sh
 ```
+
+Catatan: StarDesk diunduh dari endpoint resmi StarDesk dan dipasang secara
+senyap. Jika mode senyap gagal di mesinmu, installer otomatis membuka wizard
+biasa. File installer lokal tetap bisa dipakai dengan
+`stardesk-ubuntu install --installer /path/file.exe`.
 
 Setelah terinstall, StarDesk juga bisa dibuka dari menu aplikasi: **StarDesk (Wine)**.
 
@@ -60,14 +60,15 @@ Hapus instalasi dengan `stardesk-ubuntu uninstall`. Wine tidak ikut terhapus sec
 ## Yang dilakukan install.sh
 
 1. Memeriksa versi Ubuntu, arsitektur, dan sesi grafis.
-2. Mengaktifkan arsitektur `i386`.
-3. Menambahkan repository resmi WineHQ untuk Ubuntu 24.04 (`noble`).
-4. Menginstall `winehq-stable`, Winetricks, dan alat pendukung.
-5. Membuat Wine prefix khusus di `~/.local/share/stardesk-ubuntu/wineprefix`, terpisah dari aplikasi Wine lain.
-6. Menjalankan installer StarDesk di prefix tersebut. Ikuti wizard instalasinya seperti di Windows.
-7. Membuat launcher `StarDesk (Wine)` di menu aplikasi.
+2. Mengunduh installer StarDesk dari endpoint resmi StarDesk, lalu memvalidasinya sebagai executable Windows asli.
+3. Mengaktifkan arsitektur `i386`.
+4. Menambahkan repository resmi WineHQ untuk Ubuntu 24.04 (`noble`).
+5. Menginstall `winehq-stable`, Winetricks, dan alat pendukung.
+6. Membuat Wine prefix khusus di `~/.local/share/stardesk-ubuntu/wineprefix`, terpisah dari aplikasi Wine lain.
+7. Memasang StarDesk secara senyap di prefix tersebut, dengan fallback wizard jika mode senyap gagal.
+8. Membuat launcher `StarDesk (Wine)` di menu aplikasi.
 
-File StarDesk tidak disimpan di repo ini karena alasan lisensi. Installer hanya memakai file yang kamu unduh sendiri.
+File StarDesk tidak disimpan di repo ini karena alasan lisensi. Installer mengunduhnya langsung dari endpoint resmi StarDesk saat proses install, memvalidasinya, dan menyimpannya sebagai cache lokal.
 
 ## Dokumentasi
 

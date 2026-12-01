@@ -41,8 +41,9 @@ stardesk-ubuntu $(version) - StarDesk resmi lewat Wine di Ubuntu 24.04
 Pemakaian: stardesk-ubuntu <perintah> [opsi]
 
 Perintah:
-  install     Install Wine + StarDesk. Wajib: --installer /path/file.exe
-              Contoh: stardesk-ubuntu install --installer ~/Downloads/StarDesk.exe
+  install     Satu kali install: Wine + kebutuhan + StarDesk diunduh otomatis.
+              Contoh: stardesk-ubuntu install
+              Opsi: --installer /path/file.exe untuk memakai file yang sudah ada.
   run         Jalankan StarDesk yang sudah terinstall
   doctor      Periksa kondisi mesin (tidak mengubah apa pun)
   uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes

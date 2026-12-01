@@ -13,11 +13,12 @@ SRC_DIR="${STARDESK_SRC_DIR:-$HOME/.local/opt/stardesk-ubuntu}"
 
 usage() {
   cat <<'EOF'
-Pemakaian: bootstrap.sh [--installer /path/file.exe] [opsi install.sh lain]
+Pemakaian: bootstrap.sh [opsi install.sh]
 
 Mengunduh (atau memperbarui) repo stardesk-ubuntu ke ~/.local/opt/stardesk-ubuntu,
-lalu menjalankan install.sh. Semua argumen diteruskan ke install.sh.
-Lihat install.sh --help untuk opsi lengkap.
+lalu menjalankan install.sh. Tanpa argumen pun cukup: Wine, kebutuhan, dan
+StarDesk resmi akan diunduh dan dipasang otomatis dalam satu kali jalan.
+Semua argumen diteruskan ke install.sh. Lihat install.sh --help untuk opsi.
 EOF
 }
 

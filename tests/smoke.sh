@@ -18,6 +18,17 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
 
+echo "Memeriksa auto-download StarDesk..."
+./install.sh --help | grep -q "api.stardesk.net" || { echo "  GAGAL: URL unduhan resmi tidak ada di --help" >&2; exit 1; }
+FAKE_HOME="$(mktemp -d)"
+if HOME="$FAKE_HOME" XDG_DATA_HOME="$FAKE_HOME/.local/share" ./install.sh --no-download >/dev/null 2>&1; then
+  echo "  GAGAL: --no-download tanpa installer lokal harus exit non-zero" >&2
+  rm -rf "$FAKE_HOME"
+  exit 1
+fi
+rm -rf "$FAKE_HOME"
+echo "  OK: URL resmi tercantum dan --no-download gagal dengan benar tanpa file lokal"
+
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
 ./stardesk-ubuntu doctor >/dev/null
