@@ -104,6 +104,23 @@ test ! -e "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
 rm -rf "$CLEAN_HOME"
 echo "  OK: semua sisa terhapus bersih"
 
+echo "Memeriksa pemilihan exe utama (bukan program pembantu)..."
+EXE_HOME="$(mktemp -d)"
+BIN_DIR="$EXE_HOME/.local/share/stardesk-ubuntu/wineprefix/drive_c/Program Files/StarDesk/bin"
+mkdir -p "$BIN_DIR"
+touch "$BIN_DIR/stardesk-mux.exe" "$BIN_DIR/StarDeskService.exe" "$BIN_DIR/StarDeskServer.exe" \
+      "$BIN_DIR/StarDeskHealthd.exe" "$BIN_DIR/Upgrade.exe" "$BIN_DIR/Uninstall.exe" \
+      "$BIN_DIR/StarDesk.exe"
+HOME="$EXE_HOME" XDG_DATA_HOME="$EXE_HOME/.local/share" ./verify.sh --no-launch > "$EXE_HOME/verify-out.txt" 2>&1 || true
+grep -q "Program Files/StarDesk/bin/StarDesk.exe" "$EXE_HOME/verify-out.txt"
+if grep -q "ditemukan: .*mux" "$EXE_HOME/verify-out.txt"; then
+  echo "  GAGAL: yang dipilih masih program pembantu mux" >&2
+  rm -rf "$EXE_HOME"
+  exit 1
+fi
+rm -rf "$EXE_HOME"
+echo "  OK: exe utama bin/StarDesk.exe yang dipilih"
+
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
 ./stardesk-ubuntu doctor >/dev/null

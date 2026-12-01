@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0 - 2026-12-01
+
+- Perbaikan penting: pemilihan executable StarDesk ditulis ulang di `install.sh`, `run.sh`, dan `verify.sh`. Aplikasi utama adalah `StarDesk.exe` di folder `bin` (bersama DLL Qt-nya); versi sebelumnya salah mengambil program pembantu `stardesk-mux.exe` yang memang langsung keluar, sehingga uji nyala gagal dan shortcut seolah tidak membuka
+- Program pembantu kini disingkirkan secara eksplisit: mux, mgr, server, service, healthd, launcher, upgrade, uninstall, crashpad, dan utilitas lain
+
 ## v0.6.0 - 2026-12-01
 
 - Skrip baru `clean-uninstall.sh` (juga sebagai `stardesk-ubuntu clean-uninstall`): satu perintah hapus bersih yang merangkum semua langkah manual — launcher menu, entri Wine, shortcut Desktop, ikon, folder data lengkap (prefix, cache unduhan, log), salinan CLI, dan sisa clone bootstrap

@@ -166,7 +166,17 @@ install_wine() {
 }
 
 find_installed_exe() {
-  find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | grep -v -i 'uninstall' | head -n 1 || true
+  # Aplikasi utama adalah StarDesk.exe di folder bin (di sanalah DLL Qt-nya).
+  # Jangan sampai tertukar program pembantu seperti stardesk-mux.exe,
+  # StarDeskService.exe, StarDeskServer.exe, dan sejenisnya.
+  local root="$WINEPREFIX/drive_c" hit
+  hit="$(find "$root" -iname 'StarDesk.exe' -ipath '*stardesk*bin*' -type f 2>/dev/null | head -n 1 || true)"
+  if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
+  hit="$(find "$root" -iname 'StarDesk.exe' -type f 2>/dev/null | head -n 1 || true)"
+  if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
+  find "$root" -iname '*stardesk*.exe' -type f 2>/dev/null \
+    | grep -v -i -E 'uninstall|mux|mgr|server|service|healthd|launcher|upgrade|crashpad|aria2|psexec|openconsole|cleanup|devcon|sddrvhlp|usbip|codec|webview|removeusb' \
+    | head -n 1 || true
 }
 
 install_stardesk() {

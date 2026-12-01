@@ -54,10 +54,20 @@ log_line "DISPLAY=${DISPLAY:-kosong} Sesi=${XDG_SESSION_TYPE:-?} Desktop=${XDG_C
 command -v wine >/dev/null 2>&1 || fail "wine tidak ditemukan. Jalankan stardesk-ubuntu install dulu."
 [ -d "$WINEPREFIX/drive_c" ] || fail "Wine prefix tidak ditemukan di $WINEPREFIX. Jalankan stardesk-ubuntu install dulu."
 
-EXE="$(find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | grep -v -i 'uninstall' | head -n 1 || true)"
-if [ -z "$EXE" ]; then
-  EXE="$(find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | head -n 1 || true)"
-fi
+find_main_exe() {
+  # Aplikasi utama: StarDesk.exe di folder bin. Singkirkan program pembantu
+  # (stardesk-mux, service, server, healthd, launcher, upgrade, uninstall).
+  local root="$WINEPREFIX/drive_c" hit
+  hit="$(find "$root" -iname 'StarDesk.exe' -ipath '*stardesk*bin*' -type f 2>/dev/null | head -n 1 || true)"
+  if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
+  hit="$(find "$root" -iname 'StarDesk.exe' -type f 2>/dev/null | head -n 1 || true)"
+  if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
+  find "$root" -iname '*stardesk*.exe' -type f 2>/dev/null \
+    | grep -v -i -E 'uninstall|mux|mgr|server|service|healthd|launcher|upgrade|crashpad|aria2|psexec|openconsole|cleanup|devcon|sddrvhlp|usbip|codec|webview|removeusb' \
+    | head -n 1 || true
+}
+
+EXE="$(find_main_exe)"
 
 [ -n "$EXE" ] || fail "File StarDesk (.exe) tidak ditemukan di prefix. Artinya StarDesk belum terpasang. Jalankan stardesk-ubuntu install sampai selesai."
 
