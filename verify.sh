@@ -45,12 +45,13 @@ fail() { printf '  GAGAL  %s\n' "$*"; FAILED=1; }
 skip() { printf '  LEWAT  %s\n' "$*"; SKIPPED=1; }
 
 find_exe() {
-  # Aplikasi utama: StarDesk.exe di folder bin. Singkirkan program pembantu
-  # (stardesk-mux, service, server, healthd, launcher, upgrade, uninstall).
+  # Pintu masuk: StarDesk.exe di folder StarDesk (bukan yang di bin, yang
+  # langsung keluar sendiri). Singkirkan program pembantu (mux, service,
+  # server, healthd, launcher, upgrade, uninstall).
   local root="$WINEPREFIX/drive_c" hit
-  hit="$(find "$root" -iname 'StarDesk.exe' -ipath '*stardesk*bin*' -type f 2>/dev/null | head -n 1 || true)"
+  hit="$(find "$root" -iname 'StarDesk.exe' -type f 2>/dev/null | grep -v -i '/bin/' | head -n 1 || true)"
   if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
-  hit="$(find "$root" -iname 'StarDesk.exe' -type f 2>/dev/null | head -n 1 || true)"
+  hit="$(find "$root" -iname 'StarDesk.exe' -ipath '*stardesk*bin*' -type f 2>/dev/null | head -n 1 || true)"
   if [ -n "$hit" ]; then printf '%s\n' "$hit"; return; fi
   find "$root" -iname '*stardesk*.exe' -type f 2>/dev/null \
     | grep -v -i -E 'uninstall|mux|mgr|server|service|healthd|launcher|upgrade|crashpad|aria2|psexec|openconsole|cleanup|devcon|sddrvhlp|usbip|codec|webview|removeusb' \

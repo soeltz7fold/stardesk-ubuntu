@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.1 - 2026-12-01
+
+- Koreksi prioritas executable berdasarkan bukti di mesin pengguna: `bin/StarDesk.exe` ternyata komponen yang langsung keluar (kode 255, 0 detik) bila dijalankan sendiri, sedangkan `StarDesk.exe` di folder StarDesk adalah pintu masuk yang menampilkan splash startup. Prioritas pemilihan dibalik: root dulu, bin sebagai cadangan
+
 ## v0.7.0 - 2026-12-01
 
 - Perbaikan penting: pemilihan executable StarDesk ditulis ulang di `install.sh`, `run.sh`, dan `verify.sh`. Aplikasi utama adalah `StarDesk.exe` di folder `bin` (bersama DLL Qt-nya); versi sebelumnya salah mengambil program pembantu `stardesk-mux.exe` yang memang langsung keluar, sehingga uji nyala gagal dan shortcut seolah tidak membuka
