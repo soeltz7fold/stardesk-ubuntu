@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 - 2026-12-01
+
+- Perbaikan darurat: `verify.sh` pada v0.4.0 merujuk variabel yang tidak terdefinisi sehingga gagal jalan dan menggagalkan CI. Gunakan rilis ini, abaikan v0.4.0.
+
 ## v0.4.0 - 2026-12-01
 
 - Perintah baru `stardesk-ubuntu verify`: memastikan StarDesk benar-benar bisa dipakai, termasuk uji nyala (aplikasi dijalankan dan harus tetap hidup 15 detik), dengan hasil tegas SIAP PAKAI / BELUM SIAP PAKAI

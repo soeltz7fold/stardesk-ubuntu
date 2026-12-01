@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/stardesk-ubuntu"
 WINEPREFIX="${WINEPREFIX:-$DATA_DIR/wineprefix}"
 export WINEPREFIX
 DO_LAUNCH=1
