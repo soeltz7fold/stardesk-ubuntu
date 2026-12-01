@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.0 - 2026-12-01
+
+- Launcher Ubuntu yang lengkap: ikon SVG khusus, entri di menu aplikasi (Activities / Show Apps), dan shortcut di Desktop yang bisa diklik dua kali, lengkap dengan penanda trusted untuk GNOME
+- Perintah baru `stardesk-ubuntu shortcut` untuk membuat atau memperbarui launcher kapan pun, tanpa install ulang
+- `install.sh` otomatis membuat launcher di akhir instalasi
+- `doctor.sh` sekarang memeriksa status launcher menu, shortcut Desktop, dan ikon
+- `uninstall.sh` ikut membersihkan shortcut Desktop dan ikon
+- Aksi klik kanan pada launcher: Cek Kondisi (Doctor)
+
 ## v0.2.0 - 2026-12-01
 
 - Satu kali install tanpa argumen: Wine, semua kebutuhan, dan StarDesk resmi diunduh otomatis dari endpoint resmi StarDesk, lalu dipasang senyap (NSIS `/S`) dengan fallback wizard jika mode senyap gagal

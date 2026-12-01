@@ -52,9 +52,15 @@ senyap. Jika mode senyap gagal di mesinmu, installer otomatis membuka wizard
 biasa. File installer lokal tetap bisa dipakai dengan
 `stardesk-ubuntu install --installer /path/file.exe`.
 
-Setelah terinstall, StarDesk juga bisa dibuka dari menu aplikasi: **StarDesk (Wine)**.
+Setelah terinstall, StarDesk bisa dibuka dari menu aplikasi **StarDesk (Wine)**
+atau dari **shortcut di Desktop** yang bisa diklik dua kali, lengkap dengan ikon.
+Launcher bisa dibuat atau diperbarui kapan pun tanpa install ulang:
 
-Perintah `stardesk-ubuntu` punya subcommand `install`, `run`, `doctor`, `uninstall`, dan `version`.
+```bash
+stardesk-ubuntu shortcut
+```
+
+Perintah `stardesk-ubuntu` punya subcommand `install`, `run`, `doctor`, `shortcut`, `uninstall`, dan `version`.
 Hapus instalasi dengan `stardesk-ubuntu uninstall`. Wine tidak ikut terhapus secara default.
 
 ## Yang dilakukan install.sh

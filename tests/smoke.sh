@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "Memeriksa sintaks Bash..."
-for script in install.sh run.sh doctor.sh uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
+for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
   bash -n "$script"
   echo "  OK: $script"
 done
@@ -15,8 +15,24 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./doctor.sh --help >/dev/null
 ./uninstall.sh --help >/dev/null
 ./bootstrap.sh --help >/dev/null
+./launcher.sh --help >/dev/null
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
+
+echo "Memeriksa launcher membuat shortcut yang benar..."
+LAUNCH_HOME="$(mktemp -d)"
+HOME="$LAUNCH_HOME" XDG_DATA_HOME="$LAUNCH_HOME/.local/share" ./launcher.sh >/dev/null
+test -f "$LAUNCH_HOME/.local/share/applications/stardesk-ubuntu.desktop"
+test -f "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"
+test -x "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"
+test -f "$LAUNCH_HOME/.local/share/icons/hicolor/scalable/apps/stardesk-ubuntu.svg"
+grep -q "^Exec=.* run$" "$LAUNCH_HOME/.local/share/applications/stardesk-ubuntu.desktop"
+grep -q "^Icon=stardesk-ubuntu$" "$LAUNCH_HOME/.local/share/applications/stardesk-ubuntu.desktop"
+HOME="$LAUNCH_HOME" XDG_DATA_HOME="$LAUNCH_HOME/.local/share" ./stardesk-ubuntu shortcut >/dev/null
+HOME="$LAUNCH_HOME" XDG_DATA_HOME="$LAUNCH_HOME/.local/share" ./doctor.sh > "$LAUNCH_HOME/doctor.txt"
+grep -q "Menu aplikasi: ada" "$LAUNCH_HOME/doctor.txt"
+rm -rf "$LAUNCH_HOME"
+echo "  OK: launcher menu, shortcut Desktop, ikon, dan doctor"
 
 echo "Memeriksa auto-download StarDesk..."
 ./install.sh --help | grep -q "api.stardesk.net" || { echo "  GAGAL: URL unduhan resmi tidak ada di --help" >&2; exit 1; }
@@ -44,7 +60,7 @@ echo "  OK: doctor.sh"
 
 if command -v shellcheck >/dev/null 2>&1; then
   echo "Menjalankan ShellCheck..."
-  shellcheck install.sh run.sh doctor.sh uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
+  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
   echo "  OK: shellcheck"
 else
   echo "ShellCheck tidak terpasang, dilewati."

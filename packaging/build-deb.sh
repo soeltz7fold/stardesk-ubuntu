@@ -22,7 +22,7 @@ sed "s/@VERSION@/$VERSION/" "$ROOT/packaging/control" > "$PKG_DIR/DEBIAN/control
 
 install -m 0755 "$ROOT/stardesk-ubuntu" "$PKG_DIR/usr/bin/stardesk-ubuntu"
 
-for f in install.sh run.sh doctor.sh uninstall.sh VERSION; do
+for f in install.sh run.sh doctor.sh uninstall.sh launcher.sh VERSION; do
   install -m 0755 "$ROOT/$f" "$PKG_DIR/usr/share/stardesk-ubuntu/$f"
 done
 # Skrip di /usr/share tidak perlu executable bit untuk dipanggil lewat path,

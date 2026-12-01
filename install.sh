@@ -190,32 +190,22 @@ install_stardesk() {
     log "StarDesk terpasang: $(find_installed_exe)"
   fi
 
-  log "Menyalin skrip run dan uninstall ke $DATA_DIR"
+  log "Menyalin skrip run, launcher dan uninstall ke $DATA_DIR"
   local src_dir
   src_dir="$(cd "$(dirname "$0")" && pwd)"
-  if [ "$src_dir/run.sh" != "$DATA_DIR/run.sh" ]; then
-    cp "$src_dir/run.sh" "$DATA_DIR/run.sh"
-  fi
-  if [ "$src_dir/uninstall.sh" != "$DATA_DIR/uninstall.sh" ]; then
-    cp "$src_dir/uninstall.sh" "$DATA_DIR/uninstall.sh"
-  fi
-  chmod +x "$DATA_DIR/run.sh" "$DATA_DIR/uninstall.sh"
+  local f
+  for f in run.sh launcher.sh uninstall.sh; do
+    if [ "$src_dir/$f" != "$DATA_DIR/$f" ] && [ -f "$src_dir/$f" ]; then
+      cp "$src_dir/$f" "$DATA_DIR/$f"
+    fi
+    chmod +x "$DATA_DIR/$f"
+  done
 
-  local apps_dir desktop_file
-  apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-  desktop_file="$apps_dir/stardesk-ubuntu.desktop"
-  mkdir -p "$apps_dir"
-  cat > "$desktop_file" <<EOF
-[Desktop Entry]
-Type=Application
-Name=StarDesk (Wine)
-Comment=StarDesk resmi lewat Wine di Ubuntu 24.04
-Exec=$DATA_DIR/run.sh
-Terminal=false
-Categories=Network;RemoteAccess;
-EOF
-  chmod +x "$desktop_file"
-  log "Launcher dibuat: $desktop_file"
+  if [ -x "$src_dir/launcher.sh" ]; then
+    "$src_dir/launcher.sh"
+  else
+    log "Peringatan: launcher.sh tidak ditemukan, launcher dibuat manual lain kali dengan: stardesk-ubuntu shortcut"
+  fi
 }
 
 main() {

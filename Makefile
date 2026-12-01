@@ -16,12 +16,12 @@ help:
 install:
 	mkdir -p "$(BINDIR)" "$(SHAREDIR)"
 	install -m 0755 stardesk-ubuntu "$(BINDIR)/stardesk-ubuntu"
-	install -m 0755 install.sh run.sh doctor.sh uninstall.sh VERSION "$(SHAREDIR)/"
+	install -m 0755 install.sh run.sh doctor.sh uninstall.sh launcher.sh VERSION "$(SHAREDIR)/"
 	@echo "Terinstall. Pastikan $(BINDIR) ada di PATH, lalu jalankan: stardesk-ubuntu doctor"
 
 uninstall:
 	rm -f "$(BINDIR)/stardesk-ubuntu"
-	rm -f "$(SHAREDIR)/install.sh" "$(SHAREDIR)/run.sh" "$(SHAREDIR)/doctor.sh" "$(SHAREDIR)/uninstall.sh" "$(SHAREDIR)/VERSION"
+	rm -f "$(SHAREDIR)/install.sh" "$(SHAREDIR)/run.sh" "$(SHAREDIR)/doctor.sh" "$(SHAREDIR)/uninstall.sh" "$(SHAREDIR)/launcher.sh" "$(SHAREDIR)/VERSION"
 	@echo "Perintah stardesk-ubuntu dihapus. Data Wine prefix tidak disentuh."
 
 test:

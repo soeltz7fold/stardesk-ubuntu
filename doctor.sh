@@ -62,6 +62,28 @@ else
   echo "Audio: pactl tidak ditemukan"
 fi
 
+section "Launcher"
+APPS_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/applications/stardesk-ubuntu.desktop"
+if [ -f "$APPS_FILE" ]; then
+  echo "Menu aplikasi: ada ($APPS_FILE)"
+else
+  echo "Menu aplikasi: BELUM ADA (buat dengan: stardesk-ubuntu shortcut)"
+fi
+DESKTOP_DIR="$HOME/Desktop"
+if command -v xdg-user-dir >/dev/null 2>&1; then
+  DESKTOP_DIR="$(xdg-user-dir DESKTOP)"
+fi
+if [ -f "$DESKTOP_DIR/StarDesk (Wine).desktop" ]; then
+  echo "Shortcut Desktop: ada"
+else
+  echo "Shortcut Desktop: BELUM ADA (buat dengan: stardesk-ubuntu shortcut)"
+fi
+if [ -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/stardesk-ubuntu.svg" ]; then
+  echo "Ikon: ada"
+else
+  echo "Ikon: BELUM ADA"
+fi
+
 section "Ruang disk"
 df -h "$HOME" | tail -n 1
 

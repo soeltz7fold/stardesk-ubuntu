@@ -41,7 +41,13 @@ fi
 
 apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 rm -f "$apps_dir/stardesk-ubuntu.desktop"
-echo "Launcher dihapus."
+desktop_dir="$HOME/Desktop"
+if command -v xdg-user-dir >/dev/null 2>&1; then
+  desktop_dir="$(xdg-user-dir DESKTOP)"
+fi
+rm -f "$desktop_dir/StarDesk (Wine).desktop"
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/stardesk-ubuntu.svg"
+echo "Launcher menu aplikasi, shortcut Desktop, dan ikon dihapus."
 
 if [ "$PURGE_PREFIX" -eq 1 ]; then
   rm -rf "$WINEPREFIX"
