@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.10.0 - 2026-12-02
+
+- Pemeriksaan WebView2 Runtime di `verify` dan `doctor`: kehadiran dan versi runtime di prefix kini diperiksa sebelum uji nyala, dibandingkan dengan versi yang terbukti baik (158.0.4370.45). Hilang atau usang dilaporkan jelas dalam Bahasa Indonesia
+- Perintah baru `stardesk-ubuntu fix-webview2`: perbaikan satu perintah yang mengunduh installer standalone resmi Microsoft (±294 MB) dan memasangnya ke prefix — hanya setelah persetujuan eksplisit pengguna (prompt, atau `--yes`); mode `--check` hanya melaporkan tanpa mengubah apa pun
+- `doctor` menawarkan perbaikan langsung (dengan prompt persetujuan) bila runtime hilang/usang; di luar terminal interaktif doctor tetap murni membaca
+- Smoke test diperluas: simulasi folder WebView2 hadir (versi terbukti baik terdeteksi LULUS) dan hilang (verify GAGAL dan menawarkan fix-webview2), penolakan perbaikan tanpa persetujuan, dan bukti daftar file prefix tidak berubah oleh pemeriksaan
+
 ## v0.9.0 - 2026-12-02
 
 - Perbaikan kunci: menu utama StarDesk akhirnya muncul. Akar masalahnya: client menunggu `StarDeskServer.exe` sebelum melewati splash, tetapi di Wine `StarDeskService` tidak bisa menghidupkan proses server ke sesi user (WTS hanya semi-stub), jadi server tidak pernah jalan dan client menunggu selamanya di splash (CPU ±0%, tanpa error, tanpa crash)

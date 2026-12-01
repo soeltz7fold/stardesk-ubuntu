@@ -18,7 +18,10 @@ Memastikan StarDesk benar-benar bisa dipakai, bukan cuma terpasang:
   1. Wine tersedia
   2. Wine prefix ada
   3. File aplikasi StarDesk ditemukan di prefix
-  4. Uji nyala: aplikasi dijalankan; lulus bila proses service / proses
+  4. WebView2 Runtime ada di prefix dan tidak lebih lama dari versi yang
+     terbukti baik (UI StarDesk membutuhkannya; installer StarDesk gagal
+     memasangnya di Wine, jadi harus diperiksa terpisah)
+  5. Uji nyala: aplikasi dijalankan; lulus bila proses service / proses
      StarDesk lain atau jendelanya terdeteksi hidup (StarDesk.exe sendiri
      adalah launcher yang keluar setelah menyalakan service-nya)
 
@@ -60,6 +63,28 @@ find_exe() {
     | head -n 1 || true
 }
 
+WEBVIEW2_KNOWN_GOOD="158.0.4370.45"
+
+webview2_version() {
+  local appdir="$WINEPREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView/Application"
+  [ -d "$appdir" ] || return 0
+  local d name best=""
+  for d in "$appdir"/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    case "$name" in
+      *[!0-9.]*|'') continue ;;
+    esac
+    best="$(printf '%s\n%s\n' "$best" "$name" | sort -V | tail -n 1)"
+  done
+  printf '%s\n' "$best"
+}
+
+version_ge() {
+  # version_ge A B -> benar bila A >= B
+  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n 1)" = "$2" ]
+}
+
 echo "== Verifikasi StarDesk (Wine) =="
 
 if command -v wine >/dev/null 2>&1; then
@@ -79,6 +104,19 @@ if [ -n "$EXE" ]; then
   pass "Aplikasi StarDesk ditemukan: $EXE"
 else
   fail "Aplikasi StarDesk tidak ditemukan di prefix."
+fi
+
+if [ ! -d "$WINEPREFIX/drive_c" ]; then
+  skip "Pemeriksaan WebView2 dilewati: prefix belum ada."
+else
+  WV2_VER="$(webview2_version)"
+  if [ -z "$WV2_VER" ]; then
+    fail "WebView2 Runtime TIDAK ADA di prefix. UI StarDesk membutuhkannya; tanpa ini aplikasi berisiko berhenti di splash. Perbaiki dengan: stardesk-ubuntu fix-webview2"
+  elif version_ge "$WV2_VER" "$WEBVIEW2_KNOWN_GOOD"; then
+    pass "WebView2 Runtime ada: versi $WV2_VER"
+  else
+    fail "WebView2 Runtime sudah usang: terpasang $WV2_VER, yang terbukti baik $WEBVIEW2_KNOWN_GOOD. Perbarui dengan: stardesk-ubuntu fix-webview2"
+  fi
 fi
 
 stardesk_alive() {

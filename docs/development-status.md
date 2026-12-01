@@ -1,6 +1,6 @@
 # Status Pengembangan stardesk-ubuntu
 
-_Diperbarui terakhir: 2 Desember 2026, 01:45 WIB — versi rilis terakhir: **v0.9.0**_
+_Diperbarui terakhir: 2 Desember 2026, 01:55 WIB — versi rilis terakhir: **v0.10.0**_
 
 Dokumen ini merangkum apa yang sudah dibangun, apa yang sudah terbukti di
 mesin nyata, bagaimana masalah tersulitnya dipecahkan, dan apa langkah
@@ -83,6 +83,7 @@ Di mesin pengguna (Ubuntu 24.04.5, GNOME X11, WineHQ 11.0), per 2 Des 2026:
 | v0.7.1 | Prioritas exe dibalik: root `StarDesk.exe` lebih dulu |
 | v0.8.0 | Kriteria hidup verify diperbaiki: service/proses/jendela |
 | v0.9.0 | `ensure_server`: StarDeskServer dinyalakan sebelum client |
+| v0.10.0 | Cek WebView2 di verify/doctor + perintah perbaikan `fix-webview2` |
 
 ## Perjalanan debugging: splash yang tidak pernah selesai
 
@@ -192,6 +193,10 @@ kedua.
 - [ ] Bungkam dialog crash proses pembantu (registry Wine
   `HKCU\Software\Wine\WineDbg`, `ShowCrashDialog=0`) — timbang dampaknya
   terhadap visibilitas crash aplikasi utama; log tetap harus tercatat.
+- [x] Pemeriksaan WebView2 di `verify` dan `doctor` (hadir/hilang + versi,
+  dibandingkan dengan versi terbukti baik 158.0.4370.45) dan perbaikan satu
+  perintah `stardesk-ubuntu fix-webview2` dengan persetujuan eksplisit —
+  selesai di v0.10.0.
 - [ ] `install.sh`: pasang WebView2 Runtime otomatis bila belum ada di
   prefix (unduh installer standalone resmi Microsoft, verifikasi
   ukuran/tanda tangan file), supaya tidak ada lagi langkah manual.

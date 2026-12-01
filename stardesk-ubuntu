@@ -47,6 +47,7 @@ Perintah:
   run         Jalankan StarDesk yang sudah terinstall
   doctor      Periksa kondisi mesin (tidak mengubah apa pun)
   verify      Pastikan StarDesk benar-benar bisa dipakai (termasuk uji nyala)
+  fix-webview2  Periksa dan perbaiki WebView2 Runtime di prefix (dengan persetujuanmu)
   log         Tampilkan 100 baris terakhir log StarDesk (untuk diagnosis)
   shortcut    Buat / perbarui launcher di menu aplikasi dan shortcut di Desktop
   uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes
@@ -78,7 +79,7 @@ case "$cmd" in
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/launcher.sh" "$@"
     ;;
-  install|run|doctor|uninstall|verify|clean-uninstall)
+  install|run|doctor|uninstall|verify|clean-uninstall|fix-webview2)
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/$cmd.sh" "$@"
     ;;

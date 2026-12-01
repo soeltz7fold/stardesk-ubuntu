@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "Memeriksa sintaks Bash..."
-for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
+for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh fix-webview2.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
   bash -n "$script"
   echo "  OK: $script"
 done
@@ -17,6 +17,7 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./bootstrap.sh --help >/dev/null
 ./launcher.sh --help >/dev/null
 ./verify.sh --help >/dev/null
+./fix-webview2.sh --help >/dev/null
 ./clean-uninstall.sh --help >/dev/null
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
@@ -115,6 +116,49 @@ grep -q "StarDeskServer" verify.sh
 grep -q "ensure_server" run.sh
 echo "  OK: run.sh dan verify.sh menyalakan StarDeskServer (kunci melewati splash)"
 
+echo "Memeriksa pemeriksaan WebView2 di verify, doctor, dan fix-webview2..."
+grep -q "EdgeWebView" verify.sh
+grep -q "EdgeWebView" doctor.sh
+grep -q "EdgeWebView" fix-webview2.sh
+grep -q "fix-webview2" stardesk-ubuntu
+WV2_HOME="$(mktemp -d)"
+WV2_PREFIX="$WV2_HOME/.local/share/stardesk-ubuntu/wineprefix"
+WV2_APPDIR="$WV2_PREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView/Application"
+mkdir -p "$WV2_PREFIX/drive_c/Program Files/StarDesk" "$WV2_APPDIR/158.0.4370.45"
+touch "$WV2_PREFIX/drive_c/Program Files/StarDesk/StarDesk.exe"
+( cd "$WV2_PREFIX" && find . -type f | sort ) > "$WV2_HOME/files-before.txt"
+HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./verify.sh --no-launch > "$WV2_HOME/verify-wv2-ok.txt" 2>&1 || true
+grep -q "LULUS.*WebView2 Runtime ada: versi 158.0.4370.45" "$WV2_HOME/verify-wv2-ok.txt"
+HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./doctor.sh </dev/null > "$WV2_HOME/doctor-wv2-ok.txt" 2>&1
+grep -q "WebView2 Runtime: ada, versi 158.0.4370.45 (siap)" "$WV2_HOME/doctor-wv2-ok.txt"
+HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./fix-webview2.sh --check >/dev/null
+mv "$WV2_PREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView" "$WV2_HOME/EdgeWebView-simpan"
+if HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./verify.sh --no-launch > "$WV2_HOME/verify-wv2-missing.txt" 2>&1; then
+  echo "  GAGAL: verify harus gagal saat WebView2 hilang" >&2
+  rm -rf "$WV2_HOME"
+  exit 1
+fi
+grep -q "GAGAL.*WebView2 Runtime TIDAK ADA" "$WV2_HOME/verify-wv2-missing.txt"
+grep -q "fix-webview2" "$WV2_HOME/verify-wv2-missing.txt"
+HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./doctor.sh </dev/null > "$WV2_HOME/doctor-wv2-missing.txt" 2>&1
+grep -q "WebView2 Runtime: TIDAK ADA" "$WV2_HOME/doctor-wv2-missing.txt"
+grep -q "fix-webview2" "$WV2_HOME/doctor-wv2-missing.txt"
+if HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./fix-webview2.sh --check >/dev/null 2>&1; then
+  echo "  GAGAL: fix-webview2 --check harus exit non-zero saat WebView2 hilang" >&2
+  rm -rf "$WV2_HOME"
+  exit 1
+fi
+if HOME="$WV2_HOME" XDG_DATA_HOME="$WV2_HOME/.local/share" ./fix-webview2.sh </dev/null >/dev/null 2>&1; then
+  echo "  GAGAL: fix-webview2 tanpa persetujuan (non-TTY) harus menolak" >&2
+  rm -rf "$WV2_HOME"
+  exit 1
+fi
+mv "$WV2_HOME/EdgeWebView-simpan" "$WV2_PREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView"
+( cd "$WV2_PREFIX" && find . -type f | sort ) > "$WV2_HOME/files-after.txt"
+diff "$WV2_HOME/files-before.txt" "$WV2_HOME/files-after.txt"
+rm -rf "$WV2_HOME"
+echo "  OK: WebView2 terdeteksi hadir/hilang dengan versi, perbaikan ditawarkan, prefix tidak diubah pemeriksaan"
+
 echo "Memeriksa pemilihan exe utama (bukan program pembantu)..."
 EXE_HOME="$(mktemp -d)"
 BIN_DIR="$EXE_HOME/.local/share/stardesk-ubuntu/wineprefix/drive_c/Program Files/StarDesk/bin"
@@ -135,7 +179,7 @@ echo "  OK: exe pintu masuk StarDesk/StarDesk.exe yang dipilih"
 
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
-./stardesk-ubuntu doctor >/dev/null
+./stardesk-ubuntu doctor >/dev/null </dev/null
 if ./stardesk-ubuntu perintah-ngawur >/dev/null 2>&1; then
   echo "  GAGAL: perintah tidak dikenal harus exit non-zero" >&2
   exit 1
@@ -143,12 +187,12 @@ fi
 echo "  OK: CLI version, doctor, dan perintah tidak dikenal"
 
 echo "Memeriksa doctor.sh berjalan tanpa mengubah sistem..."
-./doctor.sh >/dev/null
+./doctor.sh >/dev/null </dev/null
 echo "  OK: doctor.sh"
 
 if command -v shellcheck >/dev/null 2>&1; then
   echo "Menjalankan ShellCheck..."
-  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
+  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh fix-webview2.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
   echo "  OK: shellcheck"
 else
   echo "ShellCheck tidak terpasang, dilewati."

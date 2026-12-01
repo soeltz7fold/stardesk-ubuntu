@@ -9,8 +9,10 @@ usage() {
   cat <<'EOF'
 Pemakaian: ./doctor.sh
 
-Mencetak informasi diagnosa. Tidak mengubah apa pun di sistem.
-Lampirkan keluaran skrip ini saat melaporkan bug.
+Mencetak informasi diagnosa. Tidak mengubah apa pun di sistem, dengan
+satu pengecualian: bila WebView2 Runtime hilang/usang, kamu akan DITANYA
+apakah mau memperbaikinya sekarang; perbaikan hanya jalan bila kamu
+menyetujui. Lampirkan keluaran skrip ini saat melaporkan bug.
 EOF
 }
 
@@ -20,6 +22,50 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
 fi
 
 section() { printf '\n== %s ==\n' "$*"; }
+
+WEBVIEW2_KNOWN_GOOD="158.0.4370.45"
+FIX_RAN=0
+
+webview2_version() {
+  local appdir="$WINEPREFIX/drive_c/Program Files (x86)/Microsoft/EdgeWebView/Application"
+  [ -d "$appdir" ] || return 0
+  local d name best=""
+  for d in "$appdir"/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    case "$name" in
+      *[!0-9.]*|'') continue ;;
+    esac
+    best="$(printf '%s\n%s\n' "$best" "$name" | sort -V | tail -n 1)"
+  done
+  printf '%s\n' "$best"
+}
+
+version_ge() {
+  # version_ge A B -> benar bila A >= B
+  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n 1)" = "$2" ]
+}
+
+webview2_offer_fix() {
+  echo "Perbaikan satu perintah: stardesk-ubuntu fix-webview2"
+  [ -t 0 ] || return 0
+  local fix_script
+  fix_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fix-webview2.sh"
+  [ -f "$fix_script" ] || return 0
+  printf 'Perbaiki WebView2 sekarang? [y/N] '
+  local answer=""
+  read -r answer || return 0
+  case "$answer" in
+    y|Y|ya|Ya|YA)
+      if "$fix_script" --yes; then
+        FIX_RAN=1
+      else
+        echo "Perbaikan WebView2 gagal; lihat pesan di atas."
+      fi
+      ;;
+    *) echo "Dilewati. Tidak ada perubahan." ;;
+  esac
+}
 
 section "Sistem"
 if [ -r /etc/os-release ]; then
@@ -48,6 +94,20 @@ if [ -d "$WINEPREFIX/drive_c" ]; then
   find "$WINEPREFIX/drive_c" -iname '*stardesk*.exe' -type f 2>/dev/null | sed 's/^/StarDesk exe: /' || true
 else
   echo "Prefix: BELUM ADA (jalankan ./install.sh)"
+fi
+
+section "WebView2"
+WV2_VER="$(webview2_version)"
+if [ ! -d "$WINEPREFIX/drive_c" ]; then
+  echo "WebView2 Runtime: belum bisa diperiksa (prefix belum ada)"
+elif [ -z "$WV2_VER" ]; then
+  echo "WebView2 Runtime: TIDAK ADA di prefix (UI StarDesk membutuhkannya; tanpanya aplikasi berisiko berhenti di splash)"
+  webview2_offer_fix
+elif version_ge "$WV2_VER" "$WEBVIEW2_KNOWN_GOOD"; then
+  echo "WebView2 Runtime: ada, versi $WV2_VER (siap)"
+else
+  echo "WebView2 Runtime: ada, versi $WV2_VER (usang; yang terbukti baik $WEBVIEW2_KNOWN_GOOD)"
+  webview2_offer_fix
 fi
 
 section "Grafis dan audio"
@@ -98,4 +158,8 @@ section "Ruang disk"
 df -h "$HOME" | tail -n 1
 
 echo
-echo "Diagnosa selesai. Tidak ada perubahan yang dibuat."
+if [ "$FIX_RAN" -eq 1 ]; then
+  echo "Diagnosa selesai. Perbaikan WebView2 dijalankan atas persetujuanmu."
+else
+  echo "Diagnosa selesai. Tidak ada perubahan yang dibuat."
+fi
