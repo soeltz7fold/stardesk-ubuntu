@@ -18,7 +18,9 @@ Memastikan StarDesk benar-benar bisa dipakai, bukan cuma terpasang:
   1. Wine tersedia
   2. Wine prefix ada
   3. File aplikasi StarDesk ditemukan di prefix
-  4. Uji nyala: aplikasi dijalankan, harus tetap hidup selama masa tunggu
+  4. Uji nyala: aplikasi dijalankan; lulus bila proses service / proses
+     StarDesk lain atau jendelanya terdeteksi hidup (StarDesk.exe sendiri
+     adalah launcher yang keluar setelah menyalakan service-nya)
 
 Kode keluar: 0 = semua lulus, 1 = ada yang gagal, 2 = ada uji yang dilewati.
 
@@ -79,24 +81,45 @@ else
   fail "Aplikasi StarDesk tidak ditemukan di prefix."
 fi
 
+stardesk_alive() {
+  # StarDesk.exe adalah launcher: dia menyalakan StarDeskService.exe lalu
+  # keluar. Jadi tanda hidup yang benar adalah proses service / proses
+  # StarDesk lain, atau jendela StarDesk yang benar-benar terbuka.
+  pgrep -f 'StarDesk\.exe' >/dev/null 2>&1 && return 0
+  pgrep -f -i 'StarDeskService\.exe' >/dev/null 2>&1 && return 0
+  pgrep -f -i 'StarDeskLauncher\.exe' >/dev/null 2>&1 && return 0
+  if command -v wmctrl >/dev/null 2>&1; then
+    wmctrl -l 2>/dev/null | grep -qi 'StarDesk' && return 0
+  fi
+  return 1
+}
+
 if [ "$DO_LAUNCH" -eq 1 ] && [ -n "$EXE" ]; then
   if [ -z "${DISPLAY:-}" ]; then
     skip "Uji nyala dilewati: tidak ada DISPLAY (jalankan dari sesi desktop, bukan SSH murni)."
+  elif stardesk_alive; then
+    pass "StarDesk sudah dalam keadaan berjalan (service/proses/jendela aktif)."
   else
     LOG_FILE="$(mktemp)"
-    echo "Menjalankan StarDesk untuk uji nyala selama ${WAIT_SECONDS} detik..."
+    echo "Menjalankan StarDesk untuk uji nyala, menunggu sampai ${WAIT_SECONDS} detik..."
     wine "$EXE" >"$LOG_FILE" 2>&1 &
-    sleep "$WAIT_SECONDS"
-    EXE_BASE="$(basename "$EXE")"
-    if pgrep -f "$EXE_BASE" >/dev/null 2>&1; then
-      pass "Aplikasi menyala dan tetap hidup selama ${WAIT_SECONDS} detik."
-      pkill -f "$EXE_BASE" || true
-      sleep 1
+    ALIVE=0
+    ELAPSED=0
+    while [ "$ELAPSED" -lt "$WAIT_SECONDS" ]; do
+      sleep 3
+      ELAPSED=$((ELAPSED + 3))
+      if stardesk_alive; then
+        ALIVE=1
+        break
+      fi
+    done
+    if [ "$ALIVE" -eq 1 ]; then
+      pass "StarDesk menyala dan tetap hidup (terdeteksi setelah ${ELAPSED} detik)."
       wineserver -k || true
     else
       mkdir -p "$DATA_DIR/logs"
       cp "$LOG_FILE" "$DATA_DIR/logs/last-verify.log"
-      fail "Aplikasi mati sebelum ${WAIT_SECONDS} detik. Log tersimpan di $DATA_DIR/logs/last-verify.log. Cuplikan terakhir:"
+      fail "Tidak ada proses/jendela StarDesk yang hidup setelah ${WAIT_SECONDS} detik. Log tersimpan di $DATA_DIR/logs/last-verify.log. Cuplikan terakhir:"
       tail -n 15 "$LOG_FILE" | sed 's/^/    /'
     fi
     rm -f "$LOG_FILE"

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0 - 2026-12-02
+
+- Tonggak: StarDesk terbukti benar-benar berjalan di Ubuntu 24.04 + Wine 11 pada mesin pengguna (service aktif persisten dan jendela StarDesk terbuka, terverifikasi lewat daftar proses dan `wmctrl -l`)
+- Perbaikan kriteria verify: `StarDesk.exe` adalah launcher yang menyalakan `StarDeskService.exe` lalu keluar, jadi tuntutan "proses launcher harus tetap hidup 15 detik" adalah vonis yang salah. Uji nyala sekarang lulus bila service/proses StarDesk lain atau jendelanya terdeteksi hidup, dan langsung lulus bila StarDesk memang sudah berjalan
+- `run.sh`: launcher yang keluar dengan kode non-nol tidak lagi dianggap gagal bila StarDesk tetap berjalan
+
 ## v0.7.1 - 2026-12-01
 
 - Koreksi prioritas executable berdasarkan bukti di mesin pengguna: `bin/StarDesk.exe` ternyata komponen yang langsung keluar (kode 255, 0 detik) bila dijalankan sendiri, sedangkan `StarDesk.exe` di folder StarDesk adalah pintu masuk yang menampilkan splash startup. Prioritas pemilihan dibalik: root dulu, bin sebagai cadangan

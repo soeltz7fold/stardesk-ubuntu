@@ -104,6 +104,11 @@ test ! -e "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
 rm -rf "$CLEAN_HOME"
 echo "  OK: semua sisa terhapus bersih"
 
+echo "Memeriksa kriteria hidup verify memakai service StarDesk..."
+grep -q "StarDeskService" verify.sh
+grep -q "StarDeskService" run.sh
+echo "  OK: verify dan run mengenali service sebagai tanda hidup"
+
 echo "Memeriksa pemilihan exe utama (bukan program pembantu)..."
 EXE_HOME="$(mktemp -d)"
 BIN_DIR="$EXE_HOME/.local/share/stardesk-ubuntu/wineprefix/drive_c/Program Files/StarDesk/bin"

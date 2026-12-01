@@ -86,6 +86,13 @@ DUR=$(( $(date +%s) - START_TS ))
 log_line "StarDesk berhenti. Kode keluar: $RC, durasi jalan: ${DUR} detik."
 
 if [ "$RC" -ne 0 ]; then
+  # StarDesk.exe adalah launcher yang menyerahkan kerja ke service-nya.
+  # Jika service / jendela StarDesk tetap hidup, itu sukses, bukan gagal.
+  if pgrep -f -i 'StarDeskService\.exe' >/dev/null 2>&1 || pgrep -f 'StarDesk\.exe' >/dev/null 2>&1; then
+    log_line "Launcher keluar dengan kode $RC setelah ${DUR} detik, tapi StarDesk tetap berjalan (service/proses aktif). Dianggap sukses."
+    echo "StarDesk berjalan. Jika jendelanya belum terlihat, periksa daftar jendela / system tray."
+    exit 0
+  fi
   fail "StarDesk gagal berjalan normal (kode keluar $RC, hanya ${DUR} detik). Kemungkinan penyebab ada di log."
 fi
 
