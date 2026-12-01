@@ -4,6 +4,8 @@ set -euo pipefail
 APP_NAME="stardesk-ubuntu"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
 export WINEPREFIX="${WINEPREFIX:-$DATA_DIR/wineprefix}"
+# Cegah Wine membuat entri menu sampah (winemenubuilder) setiap aplikasi jalan.
+export WINEDLLOVERRIDES="winemenubuilder.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 
 usage() {
   cat <<'EOF'

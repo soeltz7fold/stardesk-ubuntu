@@ -6,6 +6,8 @@ DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
 DOWNLOAD_DIR="$DATA_DIR/downloads"
 WINEPREFIX="${WINEPREFIX:-$DATA_DIR/wineprefix}"
 export WINEPREFIX
+# Cegah Wine membuat entri menu sampah (winemenubuilder) selama install.
+export WINEDLLOVERRIDES="winemenubuilder.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 DOWNLOAD_URL="${STARDESK_DOWNLOAD_URL:-https://api.stardesk.net/api/v1/release/dl/1?channel=official}"
 INSTALLER=""
 FORCE=0

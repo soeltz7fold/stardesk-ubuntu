@@ -100,6 +100,12 @@ desktop_dir() {
 
 write_icon
 
+# Bersihkan entri menu buatan Wine (winemenubuilder) agar hanya ada
+# satu launcher resmi. Hanya menyentuh folder wine/ milik Wine.
+if [ -d "$DATA_HOME/applications/wine" ]; then
+  find "$DATA_HOME/applications/wine" -iname "*stardesk*" -type f -delete 2>/dev/null || true
+fi
+
 APPS_FILE="$DATA_HOME/applications/stardesk-ubuntu.desktop"
 if [ "$DESKTOP_ONLY" -ne 1 ]; then
   write_desktop_file "$APPS_FILE"

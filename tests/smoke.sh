@@ -20,9 +20,18 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
 
+echo "Memeriksa winemenubuilder dimatikan..."
+grep -q "winemenubuilder.exe=d" run.sh
+grep -q "winemenubuilder.exe=d" install.sh
+grep -q "winemenubuilder.exe=d" verify.sh
+echo "  OK: winemenubuilder nonaktif di run, install, dan verify"
+
 echo "Memeriksa launcher membuat shortcut yang benar..."
 LAUNCH_HOME="$(mktemp -d)"
+mkdir -p "$LAUNCH_HOME/.local/share/applications/wine/Programs"
+touch "$LAUNCH_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
 HOME="$LAUNCH_HOME" XDG_DATA_HOME="$LAUNCH_HOME/.local/share" ./launcher.sh >/dev/null
+test ! -e "$LAUNCH_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
 test -f "$LAUNCH_HOME/.local/share/applications/stardesk-ubuntu.desktop"
 test -f "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"
 test -x "$LAUNCH_HOME/Desktop/StarDesk (Wine).desktop"

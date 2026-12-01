@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.2 - 2026-12-01
+
+- Cegah launcher sampah: winemenubuilder Wine dimatikan di `install.sh`, `run.sh`, dan `verify.sh`, jadi Wine tidak lagi membuat entri menu tiruan setiap aplikasi berjalan
+- `stardesk-ubuntu shortcut` sekarang ikut membersihkan entri menu buatan Wine yang sudah terlanjur ada, menyisakan satu launcher resmi
+
 ## v0.4.1 - 2026-12-01
 
 - Perbaikan darurat: `verify.sh` pada v0.4.0 merujuk variabel yang tidak terdefinisi sehingga gagal jalan dan menggagalkan CI. Gunakan rilis ini, abaikan v0.4.0.

@@ -4,6 +4,7 @@ set -uo pipefail
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/stardesk-ubuntu"
 WINEPREFIX="${WINEPREFIX:-$DATA_DIR/wineprefix}"
 export WINEPREFIX
+export WINEDLLOVERRIDES="winemenubuilder.exe=d${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
 DO_LAUNCH=1
 WAIT_SECONDS=15
 FAILED=0
