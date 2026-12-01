@@ -72,6 +72,29 @@ EXE="$(find_main_exe)"
 
 [ -n "$EXE" ] || fail "File StarDesk (.exe) tidak ditemukan di prefix. Artinya StarDesk belum terpasang. Jalankan stardesk-ubuntu install sampai selesai."
 
+ensure_server() {
+  # Di Windows, StarDeskService menghidupkan StarDeskServer.exe, dan client
+  # menunggu server itu sebelum melewati splash. Di Wine service tidak bisa
+  # melahirkan proses ke sesi user (WTS hanya semi-stub), jadi server tidak
+  # pernah jalan dan client menunggu selamanya di splash. Karena itu server
+  # dijalankan manual di sini bila belum jalan. Terbukti di mesin pengguna
+  # 2026-12-02: begitu StarDeskServer jalan, menu utama StarDesk muncul.
+  if pgrep -f 'StarDeskServer\.exe' >/dev/null 2>&1; then
+    log_line "StarDeskServer sudah berjalan."
+    return 0
+  fi
+  local server_exe
+  server_exe="$(find "$WINEPREFIX/drive_c" -iname 'StarDeskServer.exe' -type f 2>/dev/null | head -n 1 || true)"
+  if [ -z "$server_exe" ]; then
+    log_line "StarDeskServer.exe tidak ditemukan di prefix; lanjut tanpa server."
+    return 0
+  fi
+  log_line "Menjalankan StarDeskServer: $server_exe"
+  ( wine "$server_exe" >> "$LOG_FILE" 2>&1 & )
+  sleep 3
+}
+ensure_server
+
 log_line "Wine: $(wine --version 2>/dev/null)"
 log_line "Exe: $EXE"
 echo "Menjalankan: $EXE"

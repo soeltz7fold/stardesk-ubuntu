@@ -109,6 +109,12 @@ grep -q "StarDeskService" verify.sh
 grep -q "StarDeskService" run.sh
 echo "  OK: verify dan run mengenali service sebagai tanda hidup"
 
+echo "Memeriksa StarDeskServer dihidupkan oleh run dan verify..."
+grep -q "StarDeskServer" run.sh
+grep -q "StarDeskServer" verify.sh
+grep -q "ensure_server" run.sh
+echo "  OK: run.sh dan verify.sh menyalakan StarDeskServer (kunci melewati splash)"
+
 echo "Memeriksa pemilihan exe utama (bukan program pembantu)..."
 EXE_HOME="$(mktemp -d)"
 BIN_DIR="$EXE_HOME/.local/share/stardesk-ubuntu/wineprefix/drive_c/Program Files/StarDesk/bin"

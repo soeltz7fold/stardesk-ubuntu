@@ -101,6 +101,13 @@ if [ "$DO_LAUNCH" -eq 1 ] && [ -n "$EXE" ]; then
     pass "StarDesk sudah dalam keadaan berjalan (service/proses/jendela aktif)."
   else
     LOG_FILE="$(mktemp)"
+    # Client menunggu StarDeskServer sebelum melewati splash; di Wine
+    # server ini tidak dihidupkan oleh service, jadi nyalakan manual.
+    SERVER_EXE="$(find "$WINEPREFIX/drive_c" -iname 'StarDeskServer.exe' -type f 2>/dev/null | head -n 1 || true)"
+    if [ -n "$SERVER_EXE" ] && ! pgrep -f 'StarDeskServer\.exe' >/dev/null 2>&1; then
+      ( wine "$SERVER_EXE" >>"$LOG_FILE" 2>&1 & )
+      sleep 3
+    fi
     echo "Menjalankan StarDesk untuk uji nyala, menunggu sampai ${WAIT_SECONDS} detik..."
     wine "$EXE" >"$LOG_FILE" 2>&1 &
     ALIVE=0

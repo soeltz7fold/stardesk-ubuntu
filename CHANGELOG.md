@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.0 - 2026-12-02
+
+- Perbaikan kunci: menu utama StarDesk akhirnya muncul. Akar masalahnya: client menunggu `StarDeskServer.exe` sebelum melewati splash, tetapi di Wine `StarDeskService` tidak bisa menghidupkan proses server ke sesi user (WTS hanya semi-stub), jadi server tidak pernah jalan dan client menunggu selamanya di splash (CPU ±0%, tanpa error, tanpa crash)
+- `run.sh`: kini menjalankan `StarDeskServer.exe` secara manual bila belum jalan, sebelum client dinyalakan (fungsi `ensure_server`)
+- `verify.sh`: uji nyala juga menyalakan StarDeskServer lebih dulu, meniru jalur run yang terbukti
+- Terbukti di mesin pengguna 2026-12-02 01:24 WIB: begitu StarDeskServer dijalankan manual, menu utama StarDesk (Remote Access, Get Started, login Google/Email) tampil penuh
+- Catatan forensik: skrip `stardesk_channel_config.ps1` dari installer resmi sudah dibaca tuntas — isinya hanya atribusi marketing (channel/UTM), jadi config.ini ProgramData yang hanya berisi `uuid` adalah keadaan normal dan BUKAN penyebab splash macet
+
 ## v0.8.0 - 2026-12-02
 
 - Tonggak: StarDesk terbukti benar-benar berjalan di Ubuntu 24.04 + Wine 11 pada mesin pengguna (service aktif persisten dan jendela StarDesk terbuka, terverifikasi lewat daftar proses dan `wmctrl -l`)
