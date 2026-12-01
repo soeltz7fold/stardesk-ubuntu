@@ -46,6 +46,7 @@ Perintah:
               Opsi: --installer /path/file.exe untuk memakai file yang sudah ada.
   run         Jalankan StarDesk yang sudah terinstall
   doctor      Periksa kondisi mesin (tidak mengubah apa pun)
+  verify      Pastikan StarDesk benar-benar bisa dipakai (termasuk uji nyala)
   shortcut    Buat / perbarui launcher di menu aplikasi dan shortcut di Desktop
   uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes
   version     Tampilkan versi
@@ -63,7 +64,7 @@ case "$cmd" in
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/launcher.sh" "$@"
     ;;
-  install|run|doctor|uninstall)
+  install|run|doctor|uninstall|verify)
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/$cmd.sh" "$@"
     ;;

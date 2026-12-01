@@ -12,6 +12,7 @@ FORCE=0
 SKIP_WINE_INSTALL=0
 DOWNLOAD_ONLY=0
 NO_DOWNLOAD=0
+DO_VERIFY=1
 
 usage() {
   cat <<EOF
@@ -25,6 +26,7 @@ Opsi:
                      lewati unduhan otomatis. Bisa juga lewat STARDESK_INSTALLER.
   --download-only    Hanya unduh dan validasi installer StarDesk, lalu berhenti.
   --no-download      Jangan unduh. Gagal jika installer tidak ditemukan lokal.
+  --no-verify        Lewati verifikasi akhir (uji nyala aplikasi).
   --force            Lanjut walau bukan Ubuntu 24.04.
   --skip-wine        Lewati instalasi Wine (anggap Wine sudah terpasang).
   -h, --help         Tampilkan bantuan ini.
@@ -44,6 +46,7 @@ while [ $# -gt 0 ]; do
       INSTALLER="$2"; shift 2 ;;
     --download-only) DOWNLOAD_ONLY=1; shift ;;
     --no-download) NO_DOWNLOAD=1; shift ;;
+    --no-verify) DO_VERIFY=0; shift ;;
     --force) FORCE=1; shift ;;
     --skip-wine) SKIP_WINE_INSTALL=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -168,6 +171,10 @@ install_stardesk() {
   mkdir -p "$DATA_DIR" "$WINEPREFIX"
 
   log "Menyiapkan Wine prefix di $WINEPREFIX"
+  # Matikan wineserver lama untuk prefix ini agar tidak ada sesi basi
+  # dari versi Wine sebelumnya yang membuat service Wine gagal start.
+  wineserver -k 2>/dev/null || true
+  sleep 1
   if [ ! -d "$WINEPREFIX/drive_c" ]; then
     wineboot --init
   fi
@@ -194,7 +201,7 @@ install_stardesk() {
   local src_dir
   src_dir="$(cd "$(dirname "$0")" && pwd)"
   local f
-  for f in run.sh launcher.sh uninstall.sh; do
+  for f in run.sh launcher.sh uninstall.sh verify.sh; do
     if [ "$src_dir/$f" != "$DATA_DIR/$f" ] && [ -f "$src_dir/$f" ]; then
       cp "$src_dir/$f" "$DATA_DIR/$f"
     fi
@@ -219,7 +226,23 @@ main() {
 
   install_wine
   install_stardesk
-  log "Selesai dalam satu kali install. Jalankan StarDesk dengan perintah: stardesk-ubuntu run, ./run.sh, atau dari menu aplikasi: StarDesk (Wine)"
+
+  if [ "$DO_VERIFY" -eq 1 ]; then
+    local src_dir_main verify_rc=0
+    src_dir_main="$(cd "$(dirname "$0")" && pwd)"
+    if [ -x "$src_dir_main/verify.sh" ]; then
+      log "Memverifikasi hasil install (uji nyala aplikasi)..."
+      "$src_dir_main/verify.sh" || verify_rc=$?
+      if [ "$verify_rc" -eq 1 ]; then
+        die "Instalasi selesai, TAPI verifikasi gagal: StarDesk belum terbukti bisa dipakai. Lihat hasil GAGAL di atas, perbaiki, lalu jalankan: stardesk-ubuntu verify"
+      fi
+      if [ "$verify_rc" -eq 2 ]; then
+        log "Peringatan: verifikasi belum penuh (ada uji yang dilewati). Jalankan dari sesi desktop: stardesk-ubuntu verify"
+      fi
+    fi
+  fi
+
+  log "Selesai dalam satu kali install dan terverifikasi. Jalankan StarDesk dengan perintah: stardesk-ubuntu run, ./run.sh, atau dari menu aplikasi: StarDesk (Wine)"
   log "Jika ada masalah, jalankan ./doctor.sh dan lampirkan keluarannya saat lapor bug."
 }
 

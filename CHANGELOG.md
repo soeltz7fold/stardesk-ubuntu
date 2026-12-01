@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.0 - 2026-12-01
+
+- Perintah baru `stardesk-ubuntu verify`: memastikan StarDesk benar-benar bisa dipakai, termasuk uji nyala (aplikasi dijalankan dan harus tetap hidup 15 detik), dengan hasil tegas SIAP PAKAI / BELUM SIAP PAKAI
+- `install.sh` sekarang menjalankan verifikasi otomatis di akhir install dan gagal secara eksplisit jika aplikasi belum terbukti menyala (bisa dilewati dengan `--no-verify`)
+- `install.sh` mematikan wineserver lama untuk prefix sebelum menyiapkan prefix, mencegah sesi basi dari versi Wine sebelumnya yang membuat service Wine gagal start
+
 ## v0.3.0 - 2026-12-01
 
 - Launcher Ubuntu yang lengkap: ikon SVG khusus, entri di menu aplikasi (Activities / Show Apps), dan shortcut di Desktop yang bisa diklik dua kali, lengkap dengan penanda trusted untuk GNOME

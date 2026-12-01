@@ -60,7 +60,22 @@ Launcher bisa dibuat atau diperbarui kapan pun tanpa install ulang:
 stardesk-ubuntu shortcut
 ```
 
-Perintah `stardesk-ubuntu` punya subcommand `install`, `run`, `doctor`, `shortcut`, `uninstall`, dan `version`.
+Perintah `stardesk-ubuntu` punya subcommand `install`, `run`, `doctor`, `verify`, `shortcut`, `uninstall`, dan `version`.
+
+## Memastikan bisa langsung dipakai
+
+Install belum dianggap selesai sebelum terbukti bisa dipakai. `install.sh`
+menjalankan verifikasi otomatis di akhir, dan verifikasi yang sama bisa
+dijalankan kapan pun:
+
+```bash
+stardesk-ubuntu verify
+```
+
+Verify memeriksa Wine, prefix, file aplikasi, lalu **menjalankan StarDesk
+sungguhan selama 15 detik**. Hasilnya tegas: `SIAP PAKAI` atau
+`BELUM SIAP PAKAI` beserta langkah yang gagal. Bukti terakhir tetap di tangan
+pengguna: login ke akun StarDesk dan coba remote ke perangkat lain satu kali.
 Hapus instalasi dengan `stardesk-ubuntu uninstall`. Wine tidak ikut terhapus secara default.
 
 ## Yang dilakukan install.sh

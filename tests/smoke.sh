@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "Memeriksa sintaks Bash..."
-for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
+for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
   bash -n "$script"
   echo "  OK: $script"
 done
@@ -16,6 +16,7 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./uninstall.sh --help >/dev/null
 ./bootstrap.sh --help >/dev/null
 ./launcher.sh --help >/dev/null
+./verify.sh --help >/dev/null
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
 
@@ -45,6 +46,16 @@ fi
 rm -rf "$FAKE_HOME"
 echo "  OK: URL resmi tercantum dan --no-download gagal dengan benar tanpa file lokal"
 
+echo "Memeriksa verify menolak keadaan belum terpasang..."
+VERIFY_HOME="$(mktemp -d)"
+if HOME="$VERIFY_HOME" XDG_DATA_HOME="$VERIFY_HOME/.local/share" ./verify.sh --no-launch >/dev/null 2>&1; then
+  echo "  GAGAL: verify harus exit non-zero saat StarDesk belum terpasang" >&2
+  rm -rf "$VERIFY_HOME"
+  exit 1
+fi
+rm -rf "$VERIFY_HOME"
+echo "  OK: verify gagal dengan benar pada sistem kosong"
+
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
 ./stardesk-ubuntu doctor >/dev/null
@@ -60,7 +71,7 @@ echo "  OK: doctor.sh"
 
 if command -v shellcheck >/dev/null 2>&1; then
   echo "Menjalankan ShellCheck..."
-  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
+  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
   echo "  OK: shellcheck"
 else
   echo "ShellCheck tidak terpasang, dilewati."
