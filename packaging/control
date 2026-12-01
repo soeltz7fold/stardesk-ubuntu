@@ -1,0 +1,12 @@
+Package: stardesk-ubuntu
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: all
+Depends: bash, wget, git, ca-certificates
+Maintainer: soeltz7fold
+Description: Run the official StarDesk Windows app on Ubuntu 24.04 with Wine
+ Installer, launcher, diagnostics and uninstaller that set up WineHQ Stable
+ and run the official StarDesk Windows installer in an isolated Wine prefix.
+ This package does not contain StarDesk itself and is not affiliated with
+ StarDesk or GearUP.

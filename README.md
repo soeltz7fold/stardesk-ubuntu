@@ -20,26 +20,42 @@ Menjalankan aplikasi resmi **StarDesk (Windows)** di **Ubuntu 24.04 LTS** dengan
   https://www.stardesk.net/download/
 - Disarankan memakai sesi Xorg / XWayland untuk percobaan pertama. Lihat `docs/wayland.md`.
 
-## Cara pakai
+## Cara install (pilih salah satu)
+
+Unduh dulu installer StarDesk untuk Windows dari https://www.stardesk.net/download/
+Nama file `.exe` bisa berbeda tergantung versi, sesuaikan path-nya.
+
+### Cara 1: Satu baris (paling enak)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/soeltz7fold/stardesk-ubuntu/main/bootstrap.sh | bash -s -- --installer "$HOME/Downloads/StarDesk.exe"
+```
+
+### Cara 2: Paket .deb dari halaman Releases
+
+```bash
+# Unduh stardesk-ubuntu_0.1.0_all.deb dari https://github.com/soeltz7fold/stardesk-ubuntu/releases
+sudo apt install ./stardesk-ubuntu_0.1.0_all.deb
+
+stardesk-ubuntu doctor
+stardesk-ubuntu install --installer "$HOME/Downloads/StarDesk.exe"
+stardesk-ubuntu run
+```
+
+### Cara 3: Clone manual
 
 ```bash
 git clone https://github.com/soeltz7fold/stardesk-ubuntu.git
 cd stardesk-ubuntu
-
-# 1. Periksa kondisi mesin dulu
 ./doctor.sh
-
-# 2. Install Wine + jalankan installer StarDesk
 ./install.sh --installer "$HOME/Downloads/StarDesk.exe"
-
-# 3. Jalankan StarDesk
 ./run.sh
-
-# 4. Hapus instalasi repo ini (Wine tidak ikut dihapus secara default)
-./uninstall.sh
 ```
 
-Nama file `.exe` bisa berbeda tergantung versi. Sesuaikan path `--installer` dengan file yang kamu unduh.
+Setelah terinstall, StarDesk juga bisa dibuka dari menu aplikasi: **StarDesk (Wine)**.
+
+Perintah `stardesk-ubuntu` punya subcommand `install`, `run`, `doctor`, `uninstall`, dan `version`.
+Hapus instalasi dengan `stardesk-ubuntu uninstall`. Wine tidak ikut terhapus secara default.
 
 ## Yang dilakukan install.sh
 

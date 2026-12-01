@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "Memeriksa sintaks Bash..."
-for script in install.sh run.sh doctor.sh uninstall.sh; do
+for script in install.sh run.sh doctor.sh uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
   bash -n "$script"
   echo "  OK: $script"
 done
@@ -14,7 +14,18 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./run.sh --help >/dev/null
 ./doctor.sh --help >/dev/null
 ./uninstall.sh --help >/dev/null
+./bootstrap.sh --help >/dev/null
+./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
+
+echo "Memeriksa CLI..."
+test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
+./stardesk-ubuntu doctor >/dev/null
+if ./stardesk-ubuntu perintah-ngawur >/dev/null 2>&1; then
+  echo "  GAGAL: perintah tidak dikenal harus exit non-zero" >&2
+  exit 1
+fi
+echo "  OK: CLI version, doctor, dan perintah tidak dikenal"
 
 echo "Memeriksa doctor.sh berjalan tanpa mengubah sistem..."
 ./doctor.sh >/dev/null
@@ -22,7 +33,7 @@ echo "  OK: doctor.sh"
 
 if command -v shellcheck >/dev/null 2>&1; then
   echo "Menjalankan ShellCheck..."
-  shellcheck install.sh run.sh doctor.sh uninstall.sh tests/smoke.sh
+  shellcheck install.sh run.sh doctor.sh uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
   echo "  OK: shellcheck"
 else
   echo "ShellCheck tidak terpasang, dilewati."

@@ -116,8 +116,14 @@ install_stardesk() {
   wine "$INSTALLER"
 
   log "Menyalin skrip run dan uninstall ke $DATA_DIR"
-  cp "$(dirname "$0")/run.sh" "$DATA_DIR/run.sh"
-  cp "$(dirname "$0")/uninstall.sh" "$DATA_DIR/uninstall.sh"
+  local src_dir
+  src_dir="$(cd "$(dirname "$0")" && pwd)"
+  if [ "$src_dir/run.sh" != "$DATA_DIR/run.sh" ]; then
+    cp "$src_dir/run.sh" "$DATA_DIR/run.sh"
+  fi
+  if [ "$src_dir/uninstall.sh" != "$DATA_DIR/uninstall.sh" ]; then
+    cp "$src_dir/uninstall.sh" "$DATA_DIR/uninstall.sh"
+  fi
   chmod +x "$DATA_DIR/run.sh" "$DATA_DIR/uninstall.sh"
 
   local apps_dir desktop_file

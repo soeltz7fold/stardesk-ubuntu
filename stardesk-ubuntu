@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# CLI utama stardesk-ubuntu.
+# Mencari skrip pendamping di folder yang sama (repo / hasil make install),
+# atau di /usr/share/stardesk-ubuntu (hasil install paket .deb).
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+find_home() {
+  local candidate
+  for candidate in \
+    "$SCRIPT_DIR" \
+    "$SCRIPT_DIR/../share/stardesk-ubuntu" \
+    "$HOME/.local/share/stardesk-ubuntu" \
+    "/usr/share/stardesk-ubuntu"; do
+    if [ -f "$candidate/install.sh" ]; then
+      echo "$candidate"
+      return
+    fi
+  done
+  echo ""
+}
+
+HOME_DIR="$(find_home)"
+
+version() {
+  if [ -f "$SCRIPT_DIR/VERSION" ]; then
+    cat "$SCRIPT_DIR/VERSION"
+  elif [ -f "/usr/share/stardesk-ubuntu/VERSION" ]; then
+    cat "/usr/share/stardesk-ubuntu/VERSION"
+  else
+    echo "tidak diketahui"
+  fi
+}
+
+usage() {
+  cat <<EOF
+stardesk-ubuntu $(version) - StarDesk resmi lewat Wine di Ubuntu 24.04
+
+Pemakaian: stardesk-ubuntu <perintah> [opsi]
+
+Perintah:
+  install     Install Wine + StarDesk. Wajib: --installer /path/file.exe
+              Contoh: stardesk-ubuntu install --installer ~/Downloads/StarDesk.exe
+  run         Jalankan StarDesk yang sudah terinstall
+  doctor      Periksa kondisi mesin (tidak mengubah apa pun)
+  uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes
+  version     Tampilkan versi
+  help        Tampilkan bantuan ini
+EOF
+}
+
+cmd="${1:-help}"
+if [ $# -gt 0 ]; then
+  shift
+fi
+
+case "$cmd" in
+  install|run|doctor|uninstall)
+    [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
+    exec "$HOME_DIR/$cmd.sh" "$@"
+    ;;
+  version|--version|-v)
+    version
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    echo "Perintah tidak dikenal: $cmd" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
