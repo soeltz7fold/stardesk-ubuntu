@@ -94,6 +94,7 @@ File StarDesk tidak disimpan di repo ini karena alasan lisensi. Installer mengun
 ## Dokumentasi
 
 - `PLAN.md` - rencana produk, scope, risiko, dan roadmap
+- `docs/development-status.md` - status pengembangan terkini: yang sudah terbukti, perjalanan debugging, batasan, dan TODO ke depan
 - `docs/wayland.md` - catatan Wayland, XWayland, dan Xorg
 - `docs/troubleshooting.md` - masalah umum dan cara mengatasinya
 - `docs/qa-checklist.md` - checklist pengujian manual di mesin / VM bersih
