@@ -59,3 +59,4 @@ else
 fi
 
 echo "Selesai. Wine dan repository WineHQ tidak diubah."
+echo "Untuk hapus bersih total (termasuk cache, log, dan rebuild cache ikon): stardesk-ubuntu clean-uninstall"

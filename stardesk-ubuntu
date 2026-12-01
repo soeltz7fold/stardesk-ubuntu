@@ -50,6 +50,7 @@ Perintah:
   log         Tampilkan 100 baris terakhir log StarDesk (untuk diagnosis)
   shortcut    Buat / perbarui launcher di menu aplikasi dan shortcut di Desktop
   uninstall   Hapus launcher StarDesk (Wine). Opsi: --purge-prefix --yes
+  clean-uninstall  Hapus BERSIH semua sisa (launcher, ikon, data, cache). Opsi: --yes --package
   version     Tampilkan versi
   help        Tampilkan bantuan ini
 EOF
@@ -77,7 +78,7 @@ case "$cmd" in
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/launcher.sh" "$@"
     ;;
-  install|run|doctor|uninstall|verify)
+  install|run|doctor|uninstall|verify|clean-uninstall)
     [ -n "$HOME_DIR" ] || { echo "File stardesk-ubuntu tidak ditemukan. Install ulang paket / repo ini." >&2; exit 1; }
     exec "$HOME_DIR/$cmd.sh" "$@"
     ;;

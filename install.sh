@@ -203,7 +203,7 @@ install_stardesk() {
   local src_dir
   src_dir="$(cd "$(dirname "$0")" && pwd)"
   local f
-  for f in run.sh launcher.sh uninstall.sh verify.sh; do
+  for f in run.sh launcher.sh uninstall.sh verify.sh clean-uninstall.sh; do
     if [ "$src_dir/$f" != "$DATA_DIR/$f" ] && [ -f "$src_dir/$f" ]; then
       cp "$src_dir/$f" "$DATA_DIR/$f"
     fi

@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "Memeriksa sintaks Bash..."
-for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
+for script in install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh; do
   bash -n "$script"
   echo "  OK: $script"
 done
@@ -17,6 +17,7 @@ echo "Memeriksa --help (tidak boleh mengubah sistem)..."
 ./bootstrap.sh --help >/dev/null
 ./launcher.sh --help >/dev/null
 ./verify.sh --help >/dev/null
+./clean-uninstall.sh --help >/dev/null
 ./stardesk-ubuntu help >/dev/null
 echo "  OK: semua --help"
 
@@ -79,6 +80,30 @@ grep -q "ERROR" "$RUN_HOME/log-out.txt"
 rm -rf "$RUN_HOME"
 echo "  OK: kegagalan tercatat di log dan bisa dibaca lewat stardesk-ubuntu log"
 
+echo "Memeriksa clean-uninstall menghapus bersih di HOME palsu..."
+CLEAN_HOME="$(mktemp -d)"
+mkdir -p "$CLEAN_HOME/.local/share/applications/wine/Programs" \
+         "$CLEAN_HOME/.local/share/icons/hicolor/scalable/apps" \
+         "$CLEAN_HOME/.local/share/stardesk-ubuntu/wineprefix" \
+         "$CLEAN_HOME/.local/opt/stardesk-ubuntu" \
+         "$CLEAN_HOME/.local/bin" "$CLEAN_HOME/Desktop"
+touch "$CLEAN_HOME/.local/share/applications/stardesk-ubuntu.desktop" \
+      "$CLEAN_HOME/.local/share/applications/wine/Programs/StarDesk.desktop" \
+      "$CLEAN_HOME/.local/share/icons/hicolor/scalable/apps/stardesk-ubuntu.svg" \
+      "$CLEAN_HOME/.local/share/stardesk-ubuntu/wineprefix/marker" \
+      "$CLEAN_HOME/.local/bin/stardesk-ubuntu" \
+      "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
+HOME="$CLEAN_HOME" XDG_DATA_HOME="$CLEAN_HOME/.local/share" ./clean-uninstall.sh --yes >/dev/null
+test ! -e "$CLEAN_HOME/.local/share/applications/stardesk-ubuntu.desktop"
+test ! -e "$CLEAN_HOME/.local/share/applications/wine/Programs/StarDesk.desktop"
+test ! -e "$CLEAN_HOME/.local/share/icons/hicolor/scalable/apps/stardesk-ubuntu.svg"
+test ! -e "$CLEAN_HOME/.local/share/stardesk-ubuntu"
+test ! -e "$CLEAN_HOME/.local/opt/stardesk-ubuntu"
+test ! -e "$CLEAN_HOME/.local/bin/stardesk-ubuntu"
+test ! -e "$CLEAN_HOME/Desktop/StarDesk (Wine).desktop"
+rm -rf "$CLEAN_HOME"
+echo "  OK: semua sisa terhapus bersih"
+
 echo "Memeriksa CLI..."
 test "$(./stardesk-ubuntu version)" = "$(tr -d '[:space:]' < VERSION)"
 ./stardesk-ubuntu doctor >/dev/null
@@ -94,7 +119,7 @@ echo "  OK: doctor.sh"
 
 if command -v shellcheck >/dev/null 2>&1; then
   echo "Menjalankan ShellCheck..."
-  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
+  shellcheck install.sh run.sh doctor.sh uninstall.sh launcher.sh verify.sh clean-uninstall.sh bootstrap.sh stardesk-ubuntu packaging/build-deb.sh tests/smoke.sh
   echo "  OK: shellcheck"
 else
   echo "ShellCheck tidak terpasang, dilewati."

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0 - 2026-12-01
+
+- Skrip baru `clean-uninstall.sh` (juga sebagai `stardesk-ubuntu clean-uninstall`): satu perintah hapus bersih yang merangkum semua langkah manual — launcher menu, entri Wine, shortcut Desktop, ikon, folder data lengkap (prefix, cache unduhan, log), salinan CLI, dan sisa clone bootstrap
+- Setelah penghapusan, database aplikasi dan cache ikon GNOME dibangun ulang otomatis
+- Opsi `--package` untuk sekalian `sudo apt purge stardesk-ubuntu`; skrip memindahkan dirinya ke /tmp dulu agar aman menghapus folder tempat ia sendiri berada
+
 ## v0.5.0 - 2026-12-01
 
 - Log resmi: setiap menjalankan StarDesk, semua keluaran Wine dan error dicatat ke `~/.local/share/stardesk-ubuntu/logs/run.log` (dengan rotasi 5 MB), jadi kegagalan saat klik shortcut tidak lagi senyap
